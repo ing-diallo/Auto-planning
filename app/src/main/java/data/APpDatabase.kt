@@ -5,7 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Vehicule::class], version = 1, exportSchema = false)
+@Database(
+    entities = [Vehicule::class, Modele::class, Garage::class],
+    version = 1,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun vehiculeDao(): VehiculeDao
