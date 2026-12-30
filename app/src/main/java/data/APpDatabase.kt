@@ -14,7 +14,13 @@ import androidx.room.RoomDatabase
 )
 abstract class AppDatabase : RoomDatabase() {
 
+
     abstract fun vehiculeDao(): VehiculeDao
+    abstract fun releveDao(): ReleveDao
+    abstract fun typeEntretienDao(): TypeEntretienDao
+    abstract fun regleEntretienDao(): RegleEntretienDao
+    abstract fun interventionDao(): InterventionDao
+    abstract fun planningDao(): PlanningDao
     abstract fun modeleDao(): ModeleDao
     abstract fun garageDao(): GarageDao
 
