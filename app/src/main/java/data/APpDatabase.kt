@@ -13,6 +13,8 @@ import androidx.room.RoomDatabase
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun vehiculeDao(): VehiculeDao
+    abstract fun modeleDao(): ModeleDao
+    abstract fun garageDao(): GarageDao
 
     companion object {
         @Volatile
