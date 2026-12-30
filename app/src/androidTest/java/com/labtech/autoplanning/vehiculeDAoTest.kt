@@ -11,6 +11,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.labtech.autoplanning.data.Modele
+import com.labtech.autoplanning.data.Garage
 
 @RunWith(AndroidJUnit4::class)
 class VehiculeDaoTest {
@@ -30,6 +32,8 @@ class VehiculeDaoTest {
 
     @Test
     fun ajouterPuisLister() = runBlocking<Unit> {
+        val idModele = db.modeleDao().ajouter(Modele(nom = "Modele test")).toInt()
+        val idGarage = db.garageDao().ajouter(Garage(nom = "Garage test", adresse = "Abidjan")).toInt()
         val vehicule = Vehicule(
             immatriculation = "1234AB01",
             modeleId = 1,
