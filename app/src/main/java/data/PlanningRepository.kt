@@ -6,16 +6,6 @@ import com.labtech.autoplanning.domain.RegroupementNatif
 
 class PlanningRepository(private val db: AppDatabase) {
 
-    private suspend fun regrouper(garageId: Int) {
-        val lignes = db.planningDao().parGarage(garageId)
-        val dates = RegroupementNatif.regrouper(
-            IntArray(lignes.size) { garageId },
-            LongArray(lignes.size) { lignes[it].dateOrigine },
-            7
-        )
-        db.planningDao().modifier(lignes.mapIndexed { i, l -> l.copy(datePrevue = dates[i]) })
-    }
-
     suspend fun ajouterReleve(vehiculeId: Int, km: Int, date: Long) = db.withTransaction {
         val vehicule = db.vehiculeDao().parId(vehiculeId)
         val dernierKm = db.releveDao().dernier(vehiculeId)?.kilometrage ?: vehicule.kmInitial
@@ -23,6 +13,16 @@ class PlanningRepository(private val db: AppDatabase) {
 
         db.releveDao().ajouter(Releve(vehiculeId = vehiculeId, date = date, kilometrage = km))
         recalculer(vehicule, km, date)
+        regrouper(vehicule.garageId, date)          // dans ajouterReleve
+    }
+
+    suspend fun recalculerTout(aujourdhui: Long) = db.withTransaction {
+        val vehicules = db.vehiculeDao().lister()
+        vehicules.forEach { v ->
+            val km = db.releveDao().dernier(v.id)?.kilometrage ?: v.kmInitial
+            recalculer(v, km, aujourdhui)
+        }
+        vehicules.map { it.garageId }.distinct().forEach { regrouper(it, aujourdhui) }      // dans recalculerTout
     }
 
     private suspend fun recalculer(vehicule: Vehicule, kmActuel: Int, aujourdhui: Long) {
@@ -46,7 +46,17 @@ class PlanningRepository(private val db: AppDatabase) {
         }
         db.planningDao().supprimer(vehicule.id)
         db.planningDao().ajouter(lignes)
-        regrouper(vehicule.garageId)
+    }
+
+    private suspend fun regrouper(garageId: Int, aujourdhui: Long) {
+        val lignes = db.planningDao().parGarage(garageId)
+            .filter { it.dateOrigine >= aujourdhui }
+        val dates = RegroupementNatif.regrouper(
+            IntArray(lignes.size) { garageId },
+            LongArray(lignes.size) { lignes[it].dateOrigine },
+            7
+        )
+        db.planningDao().modifier(lignes.mapIndexed { i, l -> l.copy(datePrevue = dates[i]) })
     }
 }
 

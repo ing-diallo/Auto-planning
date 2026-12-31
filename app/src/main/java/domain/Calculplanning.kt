@@ -23,12 +23,12 @@ object CalculPlanning {
             val parKm = if (kmParJour > 0)
                 aujourdhui + ((km + intervalleKm - kmActuel) / kmParJour * JOUR).toLong()
             else Long.MAX_VALUE
-            val prevue = maxOf(aujourdhui, minOf(parMois, parKm))
-            if (prevue > fin) break
+            val echeance = minOf(parMois, parKm)
+            if (echeance > fin) break
 
-            km = kmActuel + ((prevue - aujourdhui).toDouble() / JOUR * kmParJour).toInt()
-            date = prevue
-            resultat.add(Echeance(date, km))
+            date = maxOf(echeance, aujourdhui)   // base du prochain entretien
+            km = kmActuel + ((date - aujourdhui).toDouble() / JOUR * kmParJour).toInt()
+            resultat.add(Echeance(echeance, km))  // vraie date, même dépassée
         }
         return resultat
     }
