@@ -20,5 +20,6 @@ data class Planning(
     val typeId: Int,
     val garageId: Int,
     val datePrevue: Long,
+    val dateOrigine: Long = datePrevue,
     val kmPrevu: Int
 )

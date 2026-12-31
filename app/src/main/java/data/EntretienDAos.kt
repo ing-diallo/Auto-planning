@@ -3,6 +3,7 @@ package com.labtech.autoplanning.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 
 @Dao
 interface ReleveDao {
@@ -56,5 +57,10 @@ interface PlanningDao {
 
     @Query("SELECT * FROM planning WHERE datePrevue < :limite ORDER BY datePrevue")
     suspend fun alertes(limite: Long): List<Planning>
+    @Query("SELECT * FROM planning WHERE garageId = :garageId")
+    suspend fun parGarage(garageId: Int): List<Planning>
+
+    @Update
+    suspend fun modifier(lignes: List<Planning>)
 }
 

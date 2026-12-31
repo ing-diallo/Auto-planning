@@ -2,8 +2,19 @@ package com.labtech.autoplanning.data
 
 import androidx.room.withTransaction
 import com.labtech.autoplanning.domain.CalculPlanning
+import com.labtech.autoplanning.domain.RegroupementNatif
 
 class PlanningRepository(private val db: AppDatabase) {
+
+    private suspend fun regrouper(garageId: Int) {
+        val lignes = db.planningDao().parGarage(garageId)
+        val dates = RegroupementNatif.regrouper(
+            IntArray(lignes.size) { garageId },
+            LongArray(lignes.size) { lignes[it].dateOrigine },
+            7
+        )
+        db.planningDao().modifier(lignes.mapIndexed { i, l -> l.copy(datePrevue = dates[i]) })
+    }
 
     suspend fun ajouterReleve(vehiculeId: Int, km: Int, date: Long) = db.withTransaction {
         val vehicule = db.vehiculeDao().parId(vehiculeId)
@@ -35,6 +46,7 @@ class PlanningRepository(private val db: AppDatabase) {
         }
         db.planningDao().supprimer(vehicule.id)
         db.planningDao().ajouter(lignes)
+        regrouper(vehicule.garageId)
     }
 }
 
